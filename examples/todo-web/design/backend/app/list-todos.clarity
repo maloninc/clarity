@@ -1,10 +1,15 @@
 module TodoBackend.App.ListTodos
 
-import TodoBackend.Infra.Repository
+import TodoBackend.App.BackendDeps.*
 
-function listTodos() -> String
+import TodoBackend.Domain.Types.*
+
+function listTodos(deps: BackendDeps) -> List<Todo>
   intent:
     List all open todos from the backend service.
+
+  assumes:
+    deps != null
 
   effects:
     none
@@ -14,5 +19,5 @@ function listTodos() -> String
     return todo list
 
   implementation:
-    let todos = Repository.listOpenTodos()
+    let todos = deps.repository.listOpenTodos()
     return todos

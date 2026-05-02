@@ -1,0 +1,31 @@
+module TodoBackend.App.BackendDeps
+
+import TodoBackend.Infra.Repository
+external Id, unique identifier generator
+
+type TodoRepository = struct {
+}
+
+type TodoIdGenerator = struct {
+}
+
+type BackendDeps = struct {
+  repository: TodoRepository
+  idGenerator: TodoIdGenerator
+}
+
+function defaultBackendDeps() -> BackendDeps
+  intent:
+    Build the default dependency set for backend application use cases.
+
+  effects:
+    none
+
+  flow:
+    bind repository dependency
+    bind id generator dependency
+    return dependency set
+
+  implementation:
+    let deps = BackendDeps.create(Repository, Id)
+    return deps

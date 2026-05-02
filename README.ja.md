@@ -69,6 +69,8 @@ Clarity では、主に以下の構成要素を扱います。
 
 Clarity では、`File`, `Json`, `Argv`, `HttpRequest` のような一般的な補助機能も暗黙の builtin とは扱いません。Clarity 内で定義されていない能力やライブラリを使う場合は、そのファイルで `external` として明示します。
 
+また、依存注入が必要な場合も専用構文は導入せず、`deps` 用の `struct` と明示的な関数引数で表現します。`main` や handler のような entrypoint 層で依存集合を組み立て、use case に渡す形を基本とします。
+
 初期版の中核型は、`primitive alias`, `struct`, `enum`, `List<T>` です。
 
 ## 文書フォーマット

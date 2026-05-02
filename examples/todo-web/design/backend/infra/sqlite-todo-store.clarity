@@ -78,7 +78,7 @@ function insertTodo(todo: Todo) -> Todo
     Sqlite.execute("insert todo", todo)
     return todo
 
-function listOpenTodos() -> String
+function listOpenTodos() -> List<Todo>
   intent:
     Load all open todos from SQLite storage.
 

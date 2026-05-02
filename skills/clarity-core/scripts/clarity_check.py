@@ -53,7 +53,7 @@ IMPORT_RE = re.compile(r"^import\s+([A-Za-z_][A-Za-z0-9_\.]*)(\.\*)?\s*$")
 EXTERNAL_RE = re.compile(r"^external\s+([A-Za-z_][A-Za-z0-9_]*)\s*,\s*(.+)$")
 TYPE_RE = re.compile(r"^type\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$")
 FUNCTION_RE = re.compile(
-    r"^function\s+([a-zA-Z_][A-Za-z0-9_]*)\s*\((.*)\)\s*->\s*([A-Za-z_][A-Za-z0-9_\.]*)\s*$"
+    r"^function\s+([a-zA-Z_][A-Za-z0-9_]*)\s*\((.*)\)\s*->\s*(.+)\s*$"
 )
 SECTION_RE = re.compile(
     r"^(intent|assumes|requires|effects|failure|flow|implementation)(?:\s+(generated|locked))?:\s*$"

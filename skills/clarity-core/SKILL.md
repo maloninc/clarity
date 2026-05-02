@@ -102,9 +102,17 @@ Examples:
 - use handler or controller-style modules for request entrypoints
 - use service or use-case modules for application behavior
 - use view-model or presenter-style modules for UI-facing state shaping
+- use `deps` structs when a use case should receive its dependencies explicitly instead of reaching into concrete infrastructure directly
 
 Do not introduce an `external` dependency when the responsibility is more naturally modeled as an internal application module.
 For example, a todo lookup concern usually fits an internal repository pattern better than an external capability declaration.
+
+When dependency injection is useful, prefer expressing it with ordinary Clarity constructs rather than adding special syntax.
+
+- Model injected dependencies with a `struct` such as `BackendDeps`, `CreateTodoDeps`, or `RenderDeps`.
+- Let use-case functions receive those dependency structs as explicit parameters.
+- Prefer this over having app-layer functions depend directly on concrete infra modules when dependency boundaries matter.
+- Let entrypoint layers such as `main`, handlers, or UI actions assemble a default dependency set and pass it into the use case.
 
 ## Review Rules
 
@@ -121,6 +129,7 @@ When reviewing a Clarity document, prioritize these checks:
 8. Multi-file app examples include the entrypoint layer when needed.
 9. Directory structure makes architectural boundaries visible when the example is app-shaped.
 10. Internal responsibilities are modeled with recognizable design patterns when appropriate, instead of being pushed into vague `external` declarations.
+11. When dependency injection is used, it is expressed clearly through explicit dependency structs and function parameters rather than hidden global assumptions.
 
 ## Flow Rules
 
@@ -145,6 +154,7 @@ Keep `flow` abstract:
 - If a Clarity example conflicts with the documented format, prefer the documented format and fix the example.
 - Keep terminology consistent across `type`, `flow`, and `implementation`.
 - Prefer conventional design patterns when introducing new responsibilities, such as repository, handler/controller, service/use-case, adapter, or presenter/view-model patterns.
+- If a use case should not depend directly on a concrete infra module, introduce a dependency struct and pass it explicitly rather than hiding the dependency.
 - Before declaring a dependency as `external`, check whether it should instead be modeled as an internal Clarity module using one of those patterns.
 - After creating or editing `.clarity` files, always run `scripts/clarity_check.py` on the affected files or directories before considering the work complete.
 - If the checker reports errors, fix them before finalizing the Clarity change.

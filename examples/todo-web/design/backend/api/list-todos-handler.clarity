@@ -1,5 +1,6 @@
 module TodoBackend.Api.ListTodosHandler
 
+import TodoBackend.App.BackendDeps
 import TodoBackend.App.ListTodos
 external HttpResponse, HTTP response encoding capability
 
@@ -16,7 +17,8 @@ function handleListTodos() -> String
     return response body
 
   implementation:
-    let todos = ListTodos.listTodos()
+    let deps = BackendDeps.defaultBackendDeps()
+    let todos = ListTodos.listTodos(deps)
     let response = HttpResponse.encode(todos)
 
     return response

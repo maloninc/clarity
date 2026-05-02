@@ -21,7 +21,7 @@ function insertTodo(todo: Todo) -> Todo
     let persisted = SqliteTodoStore.insertTodo(todo)
     return persisted
 
-function listOpenTodos() -> String
+function listOpenTodos() -> List<Todo>
   intent:
     Load all open todos through the repository boundary.
 
@@ -35,6 +35,24 @@ function listOpenTodos() -> String
   implementation:
     let todos = SqliteTodoStore.listOpenTodos()
     return todos
+
+function updateTodo(todo: Todo) -> Todo
+  intent:
+    Persist one updated todo through the repository boundary.
+
+  assumes:
+    todo != null
+
+  effects:
+    write Todos
+
+  flow:
+    delegate todo update to persistent storage
+    return updated todo
+
+  implementation:
+    let persisted = SqliteTodoStore.updateTodo(todo)
+    return persisted
 
 function existsTodoById(todoId: TodoId) -> Bool
   intent:

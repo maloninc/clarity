@@ -69,6 +69,8 @@ This separation matters:
 
 In Clarity, even common helper capabilities such as `File`, `Json`, `Argv`, and `HttpRequest` are not treated as implicit builtins. If a file uses a capability or library that is not defined inside Clarity, declare it explicitly with `external`.
 
+When dependency injection is useful, Clarity does not need special syntax for it. Model dependencies with a `deps` struct and explicit function parameters, and let entrypoint layers such as `main` or handlers assemble the default dependency set before calling the use case.
+
 The initial core type forms are `primitive alias`, `struct`, `enum`, and `List<T>`.
 
 ## Document Format

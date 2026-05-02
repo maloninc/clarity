@@ -9,6 +9,8 @@ Use this skill when the target implementation language is Go.
 
 Assume `clarity-core` semantics first, then apply these Go-specific rules.
 
+If you need concrete repository-local examples, read `references/examples.md`.
+
 ## Main Goal
 
 Turn a Clarity design into idiomatic Go while preserving:

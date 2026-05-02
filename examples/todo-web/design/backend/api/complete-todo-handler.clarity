@@ -1,6 +1,7 @@
 module TodoBackend.Api.CompleteTodoHandler
 
 import TodoBackend.Domain.Types.*
+import TodoBackend.App.BackendDeps
 import TodoBackend.App.CompleteTodo
 external HttpRequest, HTTP request parsing capability
 external HttpResponse, HTTP response encoding capability
@@ -41,8 +42,9 @@ function handleCompleteTodo(requestBody: String) -> String
     if requestBody == "":
       fail InvalidRequestBody
 
+    let deps = BackendDeps.defaultBackendDeps()
     let request = HttpRequest.decodeCompleteTodoRequest(requestBody)
-    let todo = CompleteTodo.completeTodo(request)
+    let todo = CompleteTodo.completeTodo(deps, request)
     let response = HttpResponse.encode(todo)
 
     return response

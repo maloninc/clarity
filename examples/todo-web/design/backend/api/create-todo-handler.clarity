@@ -1,6 +1,7 @@
 module TodoBackend.Api.CreateTodoHandler
 
 import TodoBackend.Domain.Types.*
+import TodoBackend.App.BackendDeps
 import TodoBackend.App.CreateTodo
 external HttpRequest, HTTP request parsing capability
 external HttpResponse, HTTP response encoding capability
@@ -35,8 +36,9 @@ function handleCreateTodo(requestBody: String) -> String
     if requestBody == "":
       fail InvalidRequestBody
 
+    let deps = BackendDeps.defaultBackendDeps()
     let request = HttpRequest.decodeCreateTodoRequest(requestBody)
-    let todo = CreateTodo.createTodo(request)
+    let todo = CreateTodo.createTodo(deps, request)
     let response = HttpResponse.encode(todo)
 
     return response
