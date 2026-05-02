@@ -1,0 +1,97 @@
+module TodoCli.App.CliArgs
+
+function hasAtLeast(args: String, count: Int) -> Bool
+  intent:
+    Check whether the CLI argument list contains at least the requested number of entries.
+
+  assumes:
+    args != null
+    count >= 0
+
+  effects:
+    none
+
+  flow:
+    read argument count
+    compare with requested count
+    return result
+
+  implementation:
+    let actual = Argv.length(args)
+    return actual >= count
+
+function path(args: String) -> String
+  intent:
+    Extract the todo file path from the CLI argument list.
+
+  assumes:
+    args != null
+
+  requires:
+    hasAtLeast(args, 1)
+
+  effects:
+    none
+
+  failure:
+    MissingPath when !hasAtLeast(args, 1)
+
+  flow:
+    if path argument is missing:
+      fail MissingPath
+    return path argument
+
+  implementation:
+    if !hasAtLeast(args, 1):
+      fail MissingPath
+
+    return Argv.at(args, 1)
+
+function command(args: String) -> String
+  intent:
+    Extract the command name from the CLI argument list.
+
+  assumes:
+    args != null
+
+  requires:
+    hasAtLeast(args, 2)
+
+  effects:
+    none
+
+  failure:
+    MissingCommand when !hasAtLeast(args, 2)
+
+  flow:
+    if command argument is missing:
+      fail MissingCommand
+    return command argument
+
+  implementation:
+    if !hasAtLeast(args, 2):
+      fail MissingCommand
+
+    return Argv.at(args, 2)
+
+function optionalArg(args: String, index: Int) -> String
+  intent:
+    Return an optional CLI argument or an empty string when it is missing.
+
+  assumes:
+    args != null
+    index >= 1
+
+  effects:
+    none
+
+  flow:
+    if argument exists:
+      return argument
+    return empty string
+
+  implementation:
+    if hasAtLeast(args, index):
+      return Argv.at(args, index)
+
+    return ""

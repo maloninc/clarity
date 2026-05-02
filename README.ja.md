@@ -1,0 +1,137 @@
+# Clarity
+
+Clarity は、**ヒトとAIが協力してソフトウェアを設計するための、Agent Skill を前提にした設計言語**です。
+
+AI に Clarity を使って設計を生成させ、人間がその設計をレビューし、TypeScript や Go などの既存言語へ落とし込むことを目的としています。
+
+## 位置付け
+
+Clarity は次のようなものです。
+
+- 構造化テキストによる詳細設計言語
+- AI Agent への実装指示フォーマット
+- 既存言語への実装生成の入力
+
+Clarity は次のようなものではありません。
+
+- ネイティブ実行言語
+- 独自ランタイムを持つ新しい汎用プログラミング言語
+- 図中心のモデリング言語
+
+## 中核コンセプト
+
+Clarity では、主に以下の構成要素を扱います。
+
+- `module`
+- `import`
+- `external`
+- `type`
+- `function`
+- `intent`
+- `assumes`
+- `requires`
+- `effects`
+- `failure`
+- `flow`
+- `implementation`
+
+各構成要素の意味は次の通りです。
+
+- `module`: そのファイルが属する責務境界。単なる名前空間ではなく、1ファイル1責務を表す
+- `import`: 設計上の依存関係。文法上の都合ではなく、どの責務に依存しているかを示す
+- `external`: Clarity の外にある能力やライブラリへの依存。実装時に具体化される外部依存を表す
+- `type`: ドメイン概念や入出力を表す設計語彙
+- `function`: ユースケースや責務を記述する中心単位。低レベル手続きより、レビュー可能な振る舞い単位として扱う
+- `intent`: 何を達成するか。実装詳細ではなく、関数の意味を固定する
+- `assumes`: 呼び出し側が満たす前提。違反は通常の業務失敗ではなく、バグ寄りに扱う
+- `requires`: 関数が成立するために必要で、関数内で検証してよい条件
+- `effects`: 外界に対する変更、出力、通知、描画などの副作用。読み取り専用の依存は含めない
+- `failure`: 利用者に返りうる業務失敗。`assumes` 違反とは区別する
+- `flow`: branch-aware な処理骨格。`implementation` より抽象的に、制御の流れを表す
+- `implementation`: 実装に近い疑似コード。主要な制御構造と操作順序を保持しつつ、出力先言語へ落とし込まれる
+
+特に `function` では、次を中心に設計を記述します。
+
+- `intent`: 何を達成するか
+- `assumes`: 呼び出し側が満たす前提
+- `requires`: 関数が成立するために必要な条件
+- `effects`: 外界に対する副作用
+- `failure`: 利用者に返りうる業務失敗
+- `flow`: branch-aware な処理骨格
+- `implementation`: 実装に近い疑似コード
+
+この分離は重要です。
+
+- `assumes`: 呼び出し側責務
+- `requires`: 関数成立条件
+- `failure`: 利用者に返る業務失敗
+- `effects`: 外界に現れる副作用
+
+初期版の中核型は、`primitive alias`, `struct`, `enum`, `List<T>` です。
+
+## 文書フォーマット
+
+ファイル単位の基本ルール:
+
+- `module` は必須
+- `import` は Clarity module への依存がある場合に必須
+- `external` は Clarity 外部の依存がある場合に必須
+- `type` は任意
+
+関数単位の基本ルール:
+
+- 必須: `intent`, `effects`, `flow`, `implementation`
+- 条件付き必須: `assumes`, `requires`, `failure`
+- `effects` は常に明示し、副作用がない場合も `effects: none` と書く
+
+## Agent Skill ベースの実現
+
+Clarity は、厳密なトランスパイラを先に作る前提ではなく、**Agent Skill** による運用を前提としています。
+
+基本構成:
+
+```text
+skills/
+  clarity-core/
+    SKILL.md
+
+  clarity-to-typescript/
+    SKILL.md
+    scripts/
+    templates/
+
+  clarity-to-go/
+    SKILL.md
+    scripts/
+    templates/
+```
+
+- `skills/clarity-core`: Clarity 自体の意味論とレビュー原則
+- `skills/clarity-to-typescript`: TypeScript への落とし込み方
+- `skills/clarity-to-go`: Go への落とし込み方
+
+`skills/clarity-core/scripts/clarity_check.py` には、`.clarity` ファイルの構文・構造・簡易参照整合を検査する軽量 checker を置く。
+`skills/clarity-core/scripts/clarity_dependencies.py` には、`external` 宣言を集計して外部依存一覧を出力する補助スクリプトを置く。
+
+## VSCode 拡張
+
+`.clarity` ファイル向けの最小 VSCode 拡張を同梱しています。
+
+- 拡張ディレクトリ: `editor-support/vscode-clarity`
+- インストール用 VSIX: `editor-support/vscode-clarity/clarity-language-support-0.0.2.vsix`
+
+この拡張では、Clarity の予約語、セクション名、型名、文字列、数値、コメントなどの基本的なシンタックスハイライトを提供します。
+
+## 現在の方針
+
+- Clarity は設計言語であり、実装言語より抽象度が高い
+- 実装は Clarity から既存言語への一方向変換を前提とする
+- `failure` は型としてはドメインエラーを残し、返し方は各言語の流儀に従う
+- `flow` は branch-aware flow として扱う
+- 既存プロジェクト慣習は尊重するが、Clarity の意味論は壊さない
+
+## 次のステップ
+
+- `skills/clarity-core` を磨く
+- `skills/clarity-to-typescript` の変換ポリシーを具体化する
+- `skills/clarity-to-go` の変換ポリシーを具体化する

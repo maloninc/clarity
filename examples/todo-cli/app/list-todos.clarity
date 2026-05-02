@@ -1,0 +1,33 @@
+module TodoCli.App.ListTodos
+
+import TodoCli.Domain.Types.*
+import TodoCli.Infra.TodoFileStore
+
+type ListTodosInput = struct {
+  path: String
+}
+
+function listTodos(input: ListTodosInput) -> TodoList
+  intent:
+    List all todos from the local JSON-backed todo list.
+
+  assumes:
+    input.path != null
+
+  requires:
+    input.path != ""
+
+  effects:
+    none
+
+  failure:
+    TodoFileNotFound when File.missing(input.path)
+    TodoFileInvalid when !File.isValidJson(input.path)
+
+  flow:
+    load todos from file
+    return todo list
+
+  implementation:
+    let todos = TodoFileStore.loadTodos(input.path)
+    return todos

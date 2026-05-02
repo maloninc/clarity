@@ -1,0 +1,57 @@
+module TodoCli.App.CompleteTodo
+
+import TodoCli.Domain.Types.*
+import TodoCli.Infra.TodoFileStore
+
+type CompleteTodoInput = struct {
+  path: String
+  todoId: TodoId
+}
+
+function completeTodo(input: CompleteTodoInput) -> Todo
+  intent:
+    Mark one todo as completed in the local JSON-backed todo list.
+
+  assumes:
+    input.path != null
+    input.todoId != null
+
+  requires:
+    input.path != ""
+    input.todoId != ""
+
+  effects:
+    write File
+
+  failure:
+    TodoFileNotFound when File.missing(input.path)
+    TodoFileInvalid when !File.isValidJson(input.path)
+    TodoNotFound when !TodoList.containsId(input.todoId)
+    TodoAlreadyCompleted when Todo.status(input.todoId) == Completed
+
+  flow:
+    load current todos
+    if todo does not exist:
+      fail TodoNotFound
+    if todo is already completed:
+      fail TodoAlreadyCompleted
+    mark todo completed
+    save todos
+    return updated todo
+
+  implementation:
+    let todos = TodoFileStore.loadTodos(input.path)
+
+    if !TodoList.containsId(todos, input.todoId):
+      fail TodoNotFound
+
+    let current = TodoList.findById(todos, input.todoId)
+    if current.status == Completed:
+      fail TodoAlreadyCompleted
+
+    let updated = Todo.markCompleted(current)
+    let next = TodoList.replace(todos, updated)
+
+    TodoFileStore.saveTodos(input.path, next)
+
+    return updated

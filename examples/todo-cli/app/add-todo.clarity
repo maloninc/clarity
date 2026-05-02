@@ -1,0 +1,50 @@
+module TodoCli.App.AddTodo
+
+import TodoCli.Domain.Types.*
+import TodoCli.Infra.TodoFileStore
+
+type AddTodoInput = struct {
+  path: String
+  title: TodoTitle
+}
+
+function addTodo(input: AddTodoInput) -> Todo
+  intent:
+    Add a new open todo into the local JSON-backed todo list.
+
+  assumes:
+    input.path != null
+    input.title != null
+
+  requires:
+    input.path != ""
+    input.title != ""
+
+  effects:
+    write File
+
+  failure:
+    InvalidTodoTitle when input.title == ""
+    TodoFileNotFound when File.missing(input.path)
+    TodoFileInvalid when !File.isValidJson(input.path)
+
+  flow:
+    if title is empty:
+      fail InvalidTodoTitle
+    load current todos
+    create todo
+    append todo
+    save todos
+    return todo
+
+  implementation:
+    if input.title == "":
+      fail InvalidTodoTitle
+
+    let todos = TodoFileStore.loadTodos(input.path)
+    let todo = Todo.create(Id.generate(), input.title, Open)
+    let next = TodoList.append(todos, todo)
+
+    TodoFileStore.saveTodos(input.path, next)
+
+    return todo

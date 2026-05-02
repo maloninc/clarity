@@ -1,0 +1,44 @@
+module TodoCli.App.CliOutput
+
+import TodoCli.Domain.Types.*
+
+function renderTodo(todo: Todo) -> String
+  intent:
+    Render a single todo as CLI-friendly text.
+
+  assumes:
+    todo != null
+
+  effects:
+    none
+
+  flow:
+    format todo fields into one line
+    return formatted text
+
+  implementation:
+    return String.format("- [%s] %s (%s)", todo.status, todo.title, todo.id)
+
+function renderTodoList(todos: TodoList) -> String
+  intent:
+    Render a todo list as CLI-friendly multiline text.
+
+  assumes:
+    todos != null
+
+  effects:
+    none
+
+  flow:
+    if todo list is empty:
+      return empty list message
+    format each todo
+    join formatted lines
+    return rendered text
+
+  implementation:
+    if TodoList.isEmpty(todos):
+      return "No todos"
+
+    let lines = TodoList.map(todos, CliOutput.renderTodo)
+    return String.join(lines, "\n")

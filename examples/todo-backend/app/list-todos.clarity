@@ -1,0 +1,18 @@
+module TodoBackend.App.ListTodos
+
+import TodoBackend.Infra.Repository
+
+function listTodos() -> String
+  intent:
+    List all open todos from the backend service.
+
+  effects:
+    none
+
+  flow:
+    load open todos
+    return todo list
+
+  implementation:
+    let todos = Repository.listOpenTodos()
+    return todos

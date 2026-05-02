@@ -1,0 +1,76 @@
+module TodoCli.App.RunCommand
+
+import TodoCli.App.AddTodo
+import TodoCli.App.ListTodos
+import TodoCli.App.CompleteTodo
+import TodoCli.App.CliCommand
+import TodoCli.App.CliOutput
+import TodoCli.Domain.Types.*
+
+type RunCommandInput = struct {
+  path: String
+  command: String
+  arg1: String
+}
+
+function runCommand(input: RunCommandInput) -> String
+  intent:
+    Dispatch one CLI command into the matching todo use case.
+
+  assumes:
+    input.path != null
+    input.command != null
+    input.arg1 != null
+
+  requires:
+    input.path != ""
+    input.command != ""
+
+  effects:
+    write File
+
+  failure:
+    UnsupportedCommand when !CliCommand.isSupported(input.command)
+    MissingCommandArgument when CliCommand.requiresArgument(input.command) && input.arg1 == ""
+    InvalidTodoTitle when input.command == "add" && input.arg1 == ""
+    InvalidTodoId when input.command == "complete" && input.arg1 == ""
+    TodoFileNotFound when File.missing(input.path)
+    TodoFileInvalid when !File.isValidJson(input.path)
+    TodoNotFound when requested todo does not exist in the file-backed list
+    TodoAlreadyCompleted when requested todo is already completed
+
+  flow:
+    if command is not supported:
+      fail UnsupportedCommand
+    if command requires an argument and argument is missing:
+      fail MissingCommandArgument
+    if command is add:
+      run add todo use case
+      return formatted result
+    if command is list:
+      run list todos use case
+      return formatted result
+    if command is complete:
+      run complete todo use case
+      return formatted result
+
+  implementation:
+    if !CliCommand.isSupported(input.command):
+      fail UnsupportedCommand
+
+    if CliCommand.requiresArgument(input.command) && input.arg1 == "":
+      fail MissingCommandArgument
+
+    if input.command == "add":
+      let todo = AddTodo.addTodo(input.path, input.arg1)
+      return CliOutput.renderTodo(todo)
+
+    if input.command == "list":
+      let todos = ListTodos.listTodos(input.path)
+      return CliOutput.renderTodoList(todos)
+
+    if input.command == "complete":
+      let todo = CompleteTodo.completeTodo(input.path, input.arg1)
+      return CliOutput.renderTodo(todo)
+
+    fail UnsupportedCommand

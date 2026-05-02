@@ -1,0 +1,186 @@
+{
+  "name": "Clarity",
+  "scopeName": "source.clarity",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#declarations"
+    },
+    {
+      "include": "#sections"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#constants"
+    },
+    {
+      "include": "#types"
+    },
+    {
+      "include": "#operators"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.clarity",
+          "match": "#.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.clarity",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.clarity",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.clarity",
+          "match": "\\b\\d+\\b"
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "name": "meta.module.clarity",
+          "match": "\\b(module)\\s+([A-Z][A-Za-z0-9_.]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.declaration.module.clarity"
+            },
+            "2": {
+              "name": "entity.name.namespace.clarity"
+            }
+          }
+        },
+        {
+          "name": "meta.import.clarity",
+          "match": "\\b(import)\\s+([A-Z][A-Za-z0-9_.*]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.import.clarity"
+            },
+            "2": {
+              "name": "entity.name.namespace.clarity"
+            }
+          }
+        },
+        {
+          "name": "meta.type.clarity",
+          "match": "\\b(type)\\s+([A-Z][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.declaration.type.clarity"
+            },
+            "2": {
+              "name": "entity.name.type.clarity"
+            }
+          }
+        },
+        {
+          "name": "meta.function.clarity",
+          "match": "\\b(function)\\s+([a-z][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.declaration.function.clarity"
+            },
+            "2": {
+              "name": "entity.name.function.clarity"
+            }
+          }
+        }
+      ]
+    },
+    "sections": {
+      "patterns": [
+        {
+          "name": "keyword.control.section.clarity",
+          "match": "^\\s*(intent|assumes|requires|effects|failure|flow|implementation)\\b(?::|\\s+(generated|locked):)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.section.clarity"
+            },
+            "2": {
+              "name": "storage.modifier.clarity"
+            }
+          }
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.clarity",
+          "match": "\\b(if|else|for|each|in|fail|return)\\b"
+        },
+        {
+          "name": "keyword.other.reserved.clarity",
+          "match": "\\b(module|import|type|function|intent|assumes|requires|effects|failure|flow|implementation|generated|locked)\\b"
+        },
+        {
+          "name": "keyword.other.clarity",
+          "match": "\\b(struct|enum|none)\\b"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        {
+          "name": "constant.language.boolean.clarity",
+          "match": "\\b(true|false)\\b"
+        },
+        {
+          "name": "constant.language.null.clarity",
+          "match": "\\b(null|Unit)\\b"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "support.type.primitive.clarity",
+          "match": "\\b(Int|Bool|String|Float|Unit)\\b"
+        },
+        {
+          "name": "support.type.effect-kind.clarity",
+          "match": "\\b(read|write|append|send|publish|call)\\b"
+        },
+        {
+          "name": "support.type.named.clarity",
+          "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.clarity",
+          "match": "==|!=|>=|<=|&&|\\|\\||[+\\-*/<>!=]"
+        }
+      ]
+    }
+  }
+}

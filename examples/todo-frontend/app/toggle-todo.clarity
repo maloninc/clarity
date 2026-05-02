@@ -1,0 +1,45 @@
+module TodoFrontend.App.ToggleTodo
+
+import TodoFrontend.Domain.Types.*
+import TodoFrontend.Ui.ViewModels.*
+import TodoFrontend.Infra.ApiClient
+import TodoFrontend.Ui.RenderTodoList
+external Api, frontend HTTP client capability
+external UiState, client-side todo view state
+
+function toggleTodo(todoId: TodoId) -> Todo
+  intent:
+    Toggle one todo from the list UI into the completed state.
+
+  assumes:
+    todoId != null
+
+  requires:
+    todoId != ""
+
+  effects:
+    call Api
+    render UI
+
+  failure:
+    InvalidTodoId when todoId == ""
+    TodoApiUnavailable when Api.unavailable()
+
+  flow:
+    if todo id is empty:
+      fail InvalidTodoId
+    submit completion request
+    update ui state
+    render updated list
+    return updated todo
+
+  implementation:
+    if todoId == "":
+      fail InvalidTodoId
+
+    let todo = ApiClient.completeTodo(todoId)
+    UiState.replaceTodo(todo)
+    let viewModel = UiState.currentTodoList()
+    RenderTodoList.renderTodoList(viewModel)
+
+    return todo

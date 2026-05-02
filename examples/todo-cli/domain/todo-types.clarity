@@ -1,0 +1,19 @@
+module TodoCli.Domain.Types
+
+type TodoId = String
+type TodoTitle = String
+
+type TodoStatus = enum {
+  Open
+  Completed
+}
+
+type Todo = struct {
+  id: TodoId
+  title: TodoTitle
+  status: TodoStatus
+}
+
+type TodoList = struct {
+  items: List<Todo>
+}

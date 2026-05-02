@@ -1,0 +1,112 @@
+module TodoBackend.Infra.SqliteTodoStore
+
+import TodoBackend.Domain.Types.*
+external Sqlite, SQLite library
+
+function existsTodoById(todoId: TodoId) -> Bool
+  intent:
+    Check whether one todo exists in SQLite storage by id.
+
+  assumes:
+    todoId != null
+
+  requires:
+    todoId != ""
+
+  effects:
+    none
+
+  failure:
+    InvalidTodoId when todoId == ""
+
+  flow:
+    if todo id is empty:
+      fail InvalidTodoId
+    execute sqlite existence query
+    return existence result
+
+  implementation:
+    if todoId == "":
+      fail InvalidTodoId
+
+    return Sqlite.exists("select todo exists", todoId)
+
+function findTodoById(todoId: TodoId) -> Todo
+  intent:
+    Load one todo from SQLite storage by id.
+
+  assumes:
+    todoId != null
+
+  requires:
+    todoId != ""
+
+  effects:
+    none
+
+  failure:
+    InvalidTodoId when todoId == ""
+
+  flow:
+    if todo id is empty:
+      fail InvalidTodoId
+    execute sqlite lookup query
+    return loaded todo
+
+  implementation:
+    if todoId == "":
+      fail InvalidTodoId
+
+    let todo = Sqlite.queryOne("select todo by id", todoId)
+    return todo
+
+function insertTodo(todo: Todo) -> Todo
+  intent:
+    Persist one todo into SQLite storage.
+
+  assumes:
+    todo != null
+
+  effects:
+    write Todos
+
+  flow:
+    execute sqlite insert
+    return persisted todo
+
+  implementation:
+    Sqlite.execute("insert todo", todo)
+    return todo
+
+function listOpenTodos() -> String
+  intent:
+    Load all open todos from SQLite storage.
+
+  effects:
+    none
+
+  flow:
+    execute sqlite query
+    return open todo list
+
+  implementation:
+    let todos = Sqlite.query("select open todos")
+    return todos
+
+function updateTodo(todo: Todo) -> Todo
+  intent:
+    Persist one updated todo into SQLite storage.
+
+  assumes:
+    todo != null
+
+  effects:
+    write Todos
+
+  flow:
+    execute sqlite update
+    return updated todo
+
+  implementation:
+    Sqlite.execute("update todo", todo)
+    return todo

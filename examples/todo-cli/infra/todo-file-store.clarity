@@ -1,0 +1,58 @@
+module TodoCli.Infra.TodoFileStore
+
+import TodoCli.Domain.Types.*
+
+function loadTodos(path: String) -> TodoList
+  intent:
+    Load all todos from a JSON file on disk.
+
+  assumes:
+    path != ""
+
+  effects:
+    none
+
+  failure:
+    TodoFileNotFound when File.missing(path)
+    TodoFileInvalid when !File.isValidJson(path)
+
+  flow:
+    if file does not exist:
+      fail TodoFileNotFound
+    if file is not valid json:
+      fail TodoFileInvalid
+    read file
+    parse todo list
+    return todo list
+
+  implementation:
+    if File.missing(path):
+      fail TodoFileNotFound
+
+    if !File.isValidJson(path):
+      fail TodoFileInvalid
+
+    let raw = File.read(path)
+    let todos = Json.decodeTodoList(raw)
+
+    return todos
+
+function saveTodos(path: String, todos: TodoList) -> Unit
+  intent:
+    Persist all todos into a JSON file on disk.
+
+  assumes:
+    path != ""
+
+  effects:
+    write File
+
+  flow:
+    serialize todo list
+    write file
+    return success
+
+  implementation:
+    let raw = Json.encode(todos)
+    File.write(path, raw)
+    return Unit

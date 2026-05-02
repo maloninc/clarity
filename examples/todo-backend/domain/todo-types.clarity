@@ -1,0 +1,18 @@
+module TodoBackend.Domain.Types
+
+type TodoId = String
+
+type TodoStatus = enum {
+  Open
+  Completed
+}
+
+type Todo = struct {
+  id: TodoId
+  title: String
+  status: TodoStatus
+}
+
+type CreateTodoRequest = struct {
+  title: String
+}

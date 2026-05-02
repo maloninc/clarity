@@ -1,0 +1,9 @@
+module TodoFrontend.Domain.Types
+
+type TodoId = String
+
+type Todo = struct {
+  id: TodoId
+  title: String
+  completed: Bool
+}

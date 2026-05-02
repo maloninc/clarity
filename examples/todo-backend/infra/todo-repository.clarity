@@ -1,0 +1,100 @@
+module TodoBackend.Infra.Repository
+
+import TodoBackend.Domain.Types.*
+import TodoBackend.Infra.SqliteTodoStore
+
+function insertTodo(todo: Todo) -> Todo
+  intent:
+    Persist one new todo through the repository boundary.
+
+  assumes:
+    todo != null
+
+  effects:
+    write Todos
+
+  flow:
+    delegate todo insert to persistent storage
+    return persisted todo
+
+  implementation:
+    let persisted = SqliteTodoStore.insertTodo(todo)
+    return persisted
+
+function listOpenTodos() -> String
+  intent:
+    Load all open todos through the repository boundary.
+
+  effects:
+    none
+
+  flow:
+    delegate todo list query to persistent storage
+    return todo list
+
+  implementation:
+    let todos = SqliteTodoStore.listOpenTodos()
+    return todos
+
+function existsTodoById(todoId: TodoId) -> Bool
+  intent:
+    Check whether one todo exists in persistent storage by id.
+
+  assumes:
+    todoId != null
+
+  requires:
+    todoId != ""
+
+  effects:
+    none
+
+  failure:
+    InvalidTodoId when todoId == ""
+
+  flow:
+    if todo id is empty:
+      fail InvalidTodoId
+    query todo existence
+    return existence result
+
+  implementation:
+    if todoId == "":
+      fail InvalidTodoId
+
+    return SqliteTodoStore.existsTodoById(todoId)
+
+function findTodoById(todoId: TodoId) -> Todo
+  intent:
+    Load one todo from persistent storage by id.
+
+  assumes:
+    todoId != null
+
+  requires:
+    todoId != ""
+
+  effects:
+    none
+
+  failure:
+    InvalidTodoId when todoId == ""
+    TodoNotFound when !existsTodoById(todoId)
+
+  flow:
+    if todo id is empty:
+      fail InvalidTodoId
+    if todo does not exist:
+      fail TodoNotFound
+    load todo
+    return todo
+
+  implementation:
+    if todoId == "":
+      fail InvalidTodoId
+
+    if !existsTodoById(todoId):
+      fail TodoNotFound
+
+    let todo = SqliteTodoStore.findTodoById(todoId)
+    return todo

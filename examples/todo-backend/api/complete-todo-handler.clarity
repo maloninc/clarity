@@ -1,0 +1,46 @@
+module TodoBackend.Api.CompleteTodoHandler
+
+import TodoBackend.Domain.Types.*
+import TodoBackend.App.CompleteTodo
+
+type CompleteTodoHttpRequest = struct {
+  todoId: TodoId
+}
+
+function handleCompleteTodo(requestBody: String) -> String
+  intent:
+    Handle one HTTP request for completing a todo in the backend API.
+
+  assumes:
+    requestBody != null
+
+  requires:
+    requestBody != ""
+
+  effects:
+    write Todos
+    write HttpResponse
+
+  failure:
+    InvalidRequestBody when requestBody == ""
+    InvalidTodoId when HttpRequest.todoId(requestBody) == ""
+    TodoNotFound when complete todo target does not exist
+    TodoAlreadyCompleted when complete todo target is already completed
+
+  flow:
+    if request body is empty:
+      fail InvalidRequestBody
+    parse complete todo request
+    run complete todo use case
+    encode http response
+    return response body
+
+  implementation:
+    if requestBody == "":
+      fail InvalidRequestBody
+
+    let request = HttpRequest.decodeCompleteTodoRequest(requestBody)
+    let todo = CompleteTodo.completeTodo(request)
+    let response = HttpResponse.encode(todo)
+
+    return response

@@ -1,0 +1,17 @@
+module TodoFrontend.Ui.ViewModels
+
+import TodoFrontend.Domain.Types.*
+
+type TodoItemViewModel = struct {
+  id: TodoId
+  title: String
+  completed: Bool
+}
+
+type TodoListViewModel = struct {
+  items: List<TodoItemViewModel>
+}
+
+type CreateTodoForm = struct {
+  title: String
+}

@@ -1,0 +1,40 @@
+module TodoBackend.Api.CreateTodoHandler
+
+import TodoBackend.Domain.Types.*
+import TodoBackend.App.CreateTodo
+
+function handleCreateTodo(requestBody: String) -> String
+  intent:
+    Handle one HTTP request for creating a todo in the backend API.
+
+  assumes:
+    requestBody != null
+
+  requires:
+    requestBody != ""
+
+  effects:
+    write Todos
+    write HttpResponse
+
+  failure:
+    InvalidRequestBody when requestBody == ""
+    InvalidTodoTitle when HttpRequest.title(requestBody) == ""
+
+  flow:
+    if request body is empty:
+      fail InvalidRequestBody
+    parse create todo request
+    run create todo use case
+    encode http response
+    return response body
+
+  implementation:
+    if requestBody == "":
+      fail InvalidRequestBody
+
+    let request = HttpRequest.decodeCreateTodoRequest(requestBody)
+    let todo = CreateTodo.createTodo(request)
+    let response = HttpResponse.encode(todo)
+
+    return response

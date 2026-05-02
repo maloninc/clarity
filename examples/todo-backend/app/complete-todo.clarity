@@ -1,0 +1,53 @@
+module TodoBackend.App.CompleteTodo
+
+import TodoBackend.Domain.Types.*
+import TodoBackend.Infra.Repository
+import TodoBackend.Infra.SqliteTodoStore
+
+type CompleteTodoRequest = struct {
+  todoId: TodoId
+}
+
+function completeTodo(request: CompleteTodoRequest) -> Todo
+  intent:
+    Mark one todo as completed in the backend service.
+
+  assumes:
+    request.todoId != null
+
+  requires:
+    request.todoId != ""
+
+  effects:
+    write Todos
+
+  failure:
+    InvalidTodoId when request.todoId == ""
+    TodoNotFound when !Repository.existsTodoById(request.todoId)
+    TodoAlreadyCompleted when Repository.findTodoById(request.todoId).status == Completed
+
+  flow:
+    if todo id is empty:
+      fail InvalidTodoId
+    load todo
+    if todo is already completed:
+      fail TodoAlreadyCompleted
+    mark todo completed
+    persist updated todo
+    return updated todo
+
+  implementation:
+    if request.todoId == "":
+      fail InvalidTodoId
+
+    if !Repository.existsTodoById(request.todoId):
+      fail TodoNotFound
+
+    let current = Repository.findTodoById(request.todoId)
+    if current.status == Completed:
+      fail TodoAlreadyCompleted
+
+    let updated = Todo.markCompleted(current)
+    let persisted = SqliteTodoStore.updateTodo(updated)
+
+    return persisted

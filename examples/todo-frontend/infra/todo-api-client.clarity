@@ -1,0 +1,64 @@
+module TodoFrontend.Infra.ApiClient
+
+import TodoFrontend.Domain.Types.*
+external Api, frontend HTTP client capability
+
+function createTodo(title: String) -> Todo
+  intent:
+    Create one todo by calling the backend API.
+
+  assumes:
+    title != null
+
+  requires:
+    title != ""
+
+  effects:
+    call Api
+
+  failure:
+    InvalidTodoTitle when title == ""
+    TodoApiUnavailable when Api.unavailable()
+
+  flow:
+    if title is empty:
+      fail InvalidTodoTitle
+    call create todo api
+    return created todo
+
+  implementation:
+    if title == "":
+      fail InvalidTodoTitle
+
+    let todo = Api.post("/todos", title)
+    return todo
+
+function completeTodo(todoId: TodoId) -> Todo
+  intent:
+    Complete one todo by calling the backend API.
+
+  assumes:
+    todoId != null
+
+  requires:
+    todoId != ""
+
+  effects:
+    call Api
+
+  failure:
+    InvalidTodoId when todoId == ""
+    TodoApiUnavailable when Api.unavailable()
+
+  flow:
+    if todo id is empty:
+      fail InvalidTodoId
+    call complete todo api
+    return updated todo
+
+  implementation:
+    if todoId == "":
+      fail InvalidTodoId
+
+    let todo = Api.post("/todos/complete", todoId)
+    return todo

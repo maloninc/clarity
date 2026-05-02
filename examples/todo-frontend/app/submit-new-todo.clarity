@@ -1,0 +1,45 @@
+module TodoFrontend.App.SubmitNewTodo
+
+import TodoFrontend.Domain.Types.*
+import TodoFrontend.Ui.ViewModels.*
+import TodoFrontend.Infra.ApiClient
+import TodoFrontend.Ui.RenderTodoList
+external Api, frontend HTTP client capability
+external UiState, client-side todo view state
+
+function submitNewTodo(form: CreateTodoForm) -> Todo
+  intent:
+    Submit the new todo form and refresh the UI with the created todo.
+
+  assumes:
+    form.title != null
+
+  requires:
+    form.title != ""
+
+  effects:
+    call Api
+    render UI
+
+  failure:
+    InvalidTodoTitle when form.title == ""
+    TodoApiUnavailable when Api.unavailable()
+
+  flow:
+    if title is empty:
+      fail InvalidTodoTitle
+    submit create todo request
+    append todo to ui state
+    render updated list
+    return created todo
+
+  implementation:
+    if form.title == "":
+      fail InvalidTodoTitle
+
+    let todo = ApiClient.createTodo(form.title)
+    UiState.appendTodo(todo)
+    let viewModel = UiState.currentTodoList()
+    RenderTodoList.renderTodoList(viewModel)
+
+    return todo

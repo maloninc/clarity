@@ -1,0 +1,21 @@
+module TodoBackend.Api.ListTodosHandler
+
+import TodoBackend.App.ListTodos
+
+function handleListTodos() -> String
+  intent:
+    Handle one HTTP request for listing todos in the backend API.
+
+  effects:
+    write HttpResponse
+
+  flow:
+    run list todos use case
+    encode http response
+    return response body
+
+  implementation:
+    let todos = ListTodos.listTodos()
+    let response = HttpResponse.encode(todos)
+
+    return response

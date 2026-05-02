@@ -1,0 +1,58 @@
+module TodoCli.App.CliCommand
+
+function isSupported(command: String) -> Bool
+  intent:
+    Check whether the CLI command is supported by the todo application.
+
+  assumes:
+    command != null
+
+  effects:
+    none
+
+  flow:
+    if command is add:
+      return true
+    if command is list:
+      return true
+    if command is complete:
+      return true
+    return false
+
+  implementation:
+    if command == "add":
+      return true
+
+    if command == "list":
+      return true
+
+    if command == "complete":
+      return true
+
+    return false
+
+function requiresArgument(command: String) -> Bool
+  intent:
+    Check whether the CLI command requires an additional positional argument.
+
+  assumes:
+    command != null
+
+  effects:
+    none
+
+  flow:
+    if command is add:
+      return true
+    if command is complete:
+      return true
+    return false
+
+  implementation:
+    if command == "add":
+      return true
+
+    if command == "complete":
+      return true
+
+    return false

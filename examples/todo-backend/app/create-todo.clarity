@@ -1,0 +1,36 @@
+module TodoBackend.App.CreateTodo
+
+import TodoBackend.Domain.Types.*
+import TodoBackend.Infra.Repository
+
+function createTodo(request: CreateTodoRequest) -> Todo
+  intent:
+    Create one open todo in the backend service.
+
+  assumes:
+    request.title != null
+
+  requires:
+    request.title != ""
+
+  effects:
+    write Todos
+
+  failure:
+    InvalidTodoTitle when request.title == ""
+
+  flow:
+    if title is empty:
+      fail InvalidTodoTitle
+    create todo
+    persist todo
+    return todo
+
+  implementation:
+    if request.title == "":
+      fail InvalidTodoTitle
+
+    let todo = Todo.create(Id.generate(), request.title, Open)
+    let persisted = Repository.insertTodo(todo)
+
+    return persisted

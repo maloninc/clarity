@@ -1,0 +1,25 @@
+module TodoFrontend.Ui.RenderTodoList
+
+import TodoFrontend.Ui.ViewModels.*
+external Ui, browser rendering layer
+
+function renderTodoList(viewModel: TodoListViewModel) -> Unit
+  intent:
+    Render the todo list view model into the user interface.
+
+  assumes:
+    viewModel != null
+
+  effects:
+    render UI
+
+  flow:
+    for each todo item in view model:
+      render todo row
+    return success
+
+  implementation:
+    for each item in viewModel.items:
+      Ui.renderTodoRow(item)
+
+    return Unit
