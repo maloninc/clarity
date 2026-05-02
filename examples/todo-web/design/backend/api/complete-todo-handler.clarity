@@ -2,6 +2,8 @@ module TodoBackend.Api.CompleteTodoHandler
 
 import TodoBackend.Domain.Types.*
 import TodoBackend.App.CompleteTodo
+external HttpRequest, HTTP request parsing capability
+external HttpResponse, HTTP response encoding capability
 
 type CompleteTodoHttpRequest = struct {
   todoId: TodoId

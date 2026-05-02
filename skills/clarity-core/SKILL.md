@@ -47,6 +47,7 @@ When reading or editing Clarity, interpret the core constructs with the followin
 - `module` defines the file's responsibility boundary. Do not treat it as a cosmetic namespace.
 - `import` declares design dependencies across Clarity responsibilities. Do not add imports only because a target language would need them.
 - `external` declares dependencies that are intentionally outside the Clarity module graph. Use it when a file depends on a library, framework capability, platform facility, or generated helper that is not modeled as a Clarity module.
+  Do not assume implicit builtin qualifiers. Even common helper capabilities such as `File`, `Json`, `Argv`, `HttpRequest`, or `Stdout` must be declared with `external` when used.
 - `type` stabilizes shared vocabulary for domain concepts, requests, responses, and failures.
 - `function` is a reviewable unit of behavior such as a use case, handler, action, or entrypoint. Do not reduce it to a language-level helper by default.
 - `intent` captures why the function exists. It should remain understandable even if `implementation` changes.

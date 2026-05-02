@@ -67,6 +67,8 @@ This separation matters:
 - `failure`: caller-visible business failure
 - `effects`: externally visible side effects
 
+In Clarity, even common helper capabilities such as `File`, `Json`, `Argv`, and `HttpRequest` are not treated as implicit builtins. If a file uses a capability or library that is not defined inside Clarity, declare it explicitly with `external`.
+
 The initial core type forms are `primitive alias`, `struct`, `enum`, and `List<T>`.
 
 ## Document Format

@@ -1,5 +1,7 @@
 module TodoCli.App.CliArgs
 
+external Argv, command-line argument access capability
+
 function hasAtLeast(args: String, count: Int) -> Bool
   intent:
     Check whether the CLI argument list contains at least the requested number of entries.

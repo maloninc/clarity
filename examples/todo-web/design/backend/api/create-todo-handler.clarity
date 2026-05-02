@@ -2,6 +2,8 @@ module TodoBackend.Api.CreateTodoHandler
 
 import TodoBackend.Domain.Types.*
 import TodoBackend.App.CreateTodo
+external HttpRequest, HTTP request parsing capability
+external HttpResponse, HTTP response encoding capability
 
 function handleCreateTodo(requestBody: String) -> String
   intent:

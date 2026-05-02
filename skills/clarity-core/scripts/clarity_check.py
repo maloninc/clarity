@@ -48,18 +48,6 @@ SECTION_NAMES = {
 
 TYPE_KEYWORDS = {"String", "Int", "Bool", "Unit"}
 
-BUILTIN_QUALIFIERS = {
-    "Argv",
-    "File",
-    "HttpRequest",
-    "HttpResponse",
-    "Id",
-    "Json",
-    "Stdout",
-    "Stderr",
-    "String",
-}
-
 MODULE_RE = re.compile(r"^module\s+([A-Za-z_][A-Za-z0-9_\.]*)\s*$")
 IMPORT_RE = re.compile(r"^import\s+([A-Za-z_][A-Za-z0-9_\.]*)(\.\*)?\s*$")
 EXTERNAL_RE = re.compile(r"^external\s+([A-Za-z_][A-Za-z0-9_]*)\s*,\s*(.+)$")
@@ -308,7 +296,6 @@ def build_visible_symbols(file_info: ClarityFile, by_module: dict[str, ClarityFi
     visible_names |= set(file_info.types.keys())
     visible_names |= set(file_info.functions.keys())
     visible_names |= set(file_info.externals.keys())
-    visible_names |= BUILTIN_QUALIFIERS
 
     if file_info.module_name:
         module_aliases.add(file_info.module_name.split(".")[-1])
@@ -379,7 +366,7 @@ def validate_cross_file(files: list[ClarityFile]) -> list[Diagnostic]:
                         "warning",
                         (
                             f"qualified reference '{qualifier}.' is not resolved by local declarations, "
-                            "wildcard imports, plain imports, or known builtins"
+                            "wildcard imports, plain imports, or external declarations"
                         ),
                     )
                 )

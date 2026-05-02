@@ -6,6 +6,7 @@ import TodoCli.App.CompleteTodo
 import TodoCli.App.CliCommand
 import TodoCli.App.CliOutput
 import TodoCli.Domain.Types.*
+external File, file system capability
 
 type RunCommandInput = struct {
   path: String

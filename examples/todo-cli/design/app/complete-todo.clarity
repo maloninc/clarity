@@ -2,6 +2,7 @@ module TodoCli.App.CompleteTodo
 
 import TodoCli.Domain.Types.*
 import TodoCli.Infra.TodoFileStore
+external File, file system capability
 
 type CompleteTodoInput = struct {
   path: String

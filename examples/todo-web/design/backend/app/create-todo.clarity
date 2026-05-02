@@ -2,6 +2,7 @@ module TodoBackend.App.CreateTodo
 
 import TodoBackend.Domain.Types.*
 import TodoBackend.Infra.Repository
+external Id, unique identifier generator
 
 function createTodo(request: CreateTodoRequest) -> Todo
   intent:

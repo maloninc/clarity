@@ -67,6 +67,8 @@ Clarity では、主に以下の構成要素を扱います。
 - `failure`: 利用者に返る業務失敗
 - `effects`: 外界に現れる副作用
 
+Clarity では、`File`, `Json`, `Argv`, `HttpRequest` のような一般的な補助機能も暗黙の builtin とは扱いません。Clarity 内で定義されていない能力やライブラリを使う場合は、そのファイルで `external` として明示します。
+
 初期版の中核型は、`primitive alias`, `struct`, `enum`, `List<T>` です。
 
 ## 文書フォーマット

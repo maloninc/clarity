@@ -1,6 +1,8 @@
 module TodoCli.Infra.TodoFileStore
 
 import TodoCli.Domain.Types.*
+external File, file system capability
+external Json, JSON serialization capability
 
 function loadTodos(path: String) -> TodoList
   intent:
