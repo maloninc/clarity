@@ -25,7 +25,6 @@ function addTodo(input: AddTodoInput) -> Todo
 
   failure:
     InvalidTodoTitle when input.title == ""
-    TodoFileNotFound when File.missing(input.path)
     TodoFileInvalid when !File.isValidJson(input.path)
 
   flow:

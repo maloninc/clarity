@@ -4,7 +4,7 @@ import TodoCli.Domain.Types.*
 
 function loadTodos(path: String) -> TodoList
   intent:
-    Load all todos from a JSON file on disk.
+    Load all todos from a JSON file on disk, treating a missing file as an empty todo list.
 
   assumes:
     path != ""
@@ -13,12 +13,11 @@ function loadTodos(path: String) -> TodoList
     none
 
   failure:
-    TodoFileNotFound when File.missing(path)
     TodoFileInvalid when !File.isValidJson(path)
 
   flow:
     if file does not exist:
-      fail TodoFileNotFound
+      return empty todo list
     if file is not valid json:
       fail TodoFileInvalid
     read file
@@ -27,7 +26,7 @@ function loadTodos(path: String) -> TodoList
 
   implementation:
     if File.missing(path):
-      fail TodoFileNotFound
+      return TodoList.empty()
 
     if !File.isValidJson(path):
       fail TodoFileInvalid

@@ -20,32 +20,18 @@ function hasAtLeast(args: String, count: Int) -> Bool
     let actual = Argv.length(args)
     return actual >= count
 
-function path(args: String) -> String
+function defaultPath() -> String
   intent:
-    Extract the todo file path from the CLI argument list.
-
-  assumes:
-    args != null
-
-  requires:
-    hasAtLeast(args, 1)
+    Return the default todo file path used by the CLI application.
 
   effects:
     none
 
-  failure:
-    MissingPath when !hasAtLeast(args, 1)
-
   flow:
-    if path argument is missing:
-      fail MissingPath
-    return path argument
+    return default path
 
   implementation:
-    if !hasAtLeast(args, 1):
-      fail MissingPath
-
-    return Argv.at(args, 1)
+    return "todos.json"
 
 function command(args: String) -> String
   intent:
@@ -54,14 +40,11 @@ function command(args: String) -> String
   assumes:
     args != null
 
-  requires:
-    hasAtLeast(args, 2)
-
   effects:
     none
 
   failure:
-    MissingCommand when !hasAtLeast(args, 2)
+    MissingCommand when !hasAtLeast(args, 1)
 
   flow:
     if command argument is missing:
@@ -69,10 +52,10 @@ function command(args: String) -> String
     return command argument
 
   implementation:
-    if !hasAtLeast(args, 2):
+    if !hasAtLeast(args, 1):
       fail MissingCommand
 
-    return Argv.at(args, 2)
+    return Argv.at(args, 1)
 
 function optionalArg(args: String, index: Int) -> String
   intent:

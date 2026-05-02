@@ -84,6 +84,19 @@ Function-level rules:
 - Conditionally required: `assumes`, `requires`, `failure`
 - `effects` must always be explicit; use `effects: none` when there are no side effects
 
+## Layout Policy
+
+`.clarity` files are intended to live under `design/` rather than being mixed directly into implementation source directories.
+
+To preserve traceability, the responsibility structure and directory structure under `design/` should still mirror the implementation side as closely as possible.
+
+Example:
+
+```text
+design/todo-backend/app/create-todo.clarity
+server/todo-backend/app/create_todo.go
+```
+
 ## Agent Skill-Based Realization
 
 Clarity is not based on building a strict transpiler first. Instead, it assumes an **Agent Skill-based** workflow.
@@ -121,6 +134,19 @@ A minimal VSCode extension for `.clarity` files is included in this repository.
 - Installable VSIX: `editor-support/vscode-clarity/clarity-language-support-0.0.2.vsix`
 
 The extension provides basic syntax highlighting for Clarity keywords, section names, type names, strings, numbers, and comments.
+
+## Examples
+
+The `examples/` directory currently contains two example families:
+
+- `examples/todo-cli`
+  - a CLI-based Todo application
+  - with `design/` containing `app/`, `domain/`, `infra/`, and `main.clarity`
+- `examples/todo-web`
+  - a web-based Todo application
+  - split into `design/frontend/` and `design/backend/`, each with its own responsibility structure
+
+These examples also demonstrate the intended storage model: keep Clarity files under `design/` while preserving a structure that can be mapped cleanly to implementation code.
 
 ## Current Direction
 

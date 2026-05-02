@@ -34,7 +34,6 @@ function runCommand(input: RunCommandInput) -> String
     MissingCommandArgument when CliCommand.requiresArgument(input.command) && input.arg1 == ""
     InvalidTodoTitle when input.command == "add" && input.arg1 == ""
     InvalidTodoId when input.command == "complete" && input.arg1 == ""
-    TodoFileNotFound when File.missing(input.path)
     TodoFileInvalid when !File.isValidJson(input.path)
     TodoNotFound when requested todo does not exist in the file-backed list
     TodoAlreadyCompleted when requested todo is already completed
@@ -44,6 +43,8 @@ function runCommand(input: RunCommandInput) -> String
       fail UnsupportedCommand
     if command requires an argument and argument is missing:
       fail MissingCommandArgument
+    if command is help:
+      return help text
     if command is add:
       run add todo use case
       return formatted result
@@ -60,6 +61,9 @@ function runCommand(input: RunCommandInput) -> String
 
     if CliCommand.requiresArgument(input.command) && input.arg1 == "":
       fail MissingCommandArgument
+
+    if input.command == "help":
+      return CliOutput.renderHelp()
 
     if input.command == "add":
       let todo = AddTodo.addTodo(input.path, input.arg1)

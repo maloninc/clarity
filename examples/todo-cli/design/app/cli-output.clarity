@@ -42,3 +42,16 @@ function renderTodoList(todos: TodoList) -> String
 
     let lines = TodoList.map(todos, CliOutput.renderTodo)
     return String.join(lines, "\n")
+
+function renderHelp() -> String
+  intent:
+    Render CLI usage instructions.
+
+  effects:
+    none
+
+  flow:
+    return help text
+
+  implementation:
+    return "Usage:\n  todo-cli help\n  todo-cli list\n  todo-cli add <title>\n  todo-cli complete <todo-id>"

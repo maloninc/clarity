@@ -21,7 +21,6 @@ function listTodos(input: ListTodosInput) -> TodoList
     none
 
   failure:
-    TodoFileNotFound when File.missing(input.path)
     TodoFileInvalid when !File.isValidJson(input.path)
 
   flow:

@@ -84,6 +84,19 @@ Clarity では、主に以下の構成要素を扱います。
 - 条件付き必須: `assumes`, `requires`, `failure`
 - `effects` は常に明示し、副作用がない場合も `effects: none` と書く
 
+## 配置方針
+
+`.clarity` ファイルは、実装コードと同じディレクトリへ混在させるのではなく、`design/` 配下にまとめて配置することを想定します。
+
+ただし、設計と実装の対応関係を保つため、`design/` 配下の責務構造とディレクトリ構造は、実装側と可能な限り揃えます。
+
+例:
+
+```text
+design/todo-backend/app/create-todo.clarity
+server/todo-backend/app/create_todo.go
+```
+
 ## Agent Skill ベースの実現
 
 Clarity は、厳密なトランスパイラを先に作る前提ではなく、**Agent Skill** による運用を前提としています。
@@ -121,6 +134,19 @@ skills/
 - インストール用 VSIX: `editor-support/vscode-clarity/clarity-language-support-0.0.2.vsix`
 
 この拡張では、Clarity の予約語、セクション名、型名、文字列、数値、コメントなどの基本的なシンタックスハイライトを提供します。
+
+## Examples
+
+`examples/` には、Clarity のサンプルを次の2系統で置いています。
+
+- `examples/todo-cli`
+  - CLI ベースの Todo アプリ
+  - `design/` 配下に `app/`, `domain/`, `infra/`, `main.clarity` を持つ
+- `examples/todo-web`
+  - Web ベースの Todo アプリ
+  - `design/frontend/` と `design/backend/` に分かれ、それぞれが独立した責務構造を持つ
+
+これらは、Clarity ファイルを `design/` 配下にまとめつつ、実装側と対応づけやすい構造を保つ例でもあります。
 
 ## 現在の方針
 

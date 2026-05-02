@@ -1,0 +1,48 @@
+module TodoCli.Main
+import TodoCli.App.RunCommand
+import TodoCli.App.CliArgs
+import TodoCli.App.CliCommand
+import TodoCli.App.CliOutput
+
+type MainInput = struct {
+  args: String
+}
+
+function main(input: MainInput) -> Int
+  intent:
+    Read CLI arguments, run the requested todo command with the default todo file path, and print the result.
+
+  assumes:
+    input.args != null
+
+  effects:
+    write File
+    write Stdout
+    write Stderr
+
+  failure:
+    UnsupportedCommand when !CliCommand.isSupported(CliArgs.command(input.args))
+    MissingCommandArgument when CliCommand.requiresArgument(CliArgs.command(input.args)) && !CliArgs.hasAtLeast(input.args, 2)
+    TodoFileInvalid when !File.isValidJson(CliArgs.defaultPath())
+
+  flow:
+    if command is missing:
+      write help to stdout
+      return success exit code
+    parse command and optional argument
+    run command
+    write result to stdout
+    return success exit code
+
+  implementation:
+    if !CliArgs.hasAtLeast(input.args, 1):
+      Stdout.write(CliOutput.renderHelp())
+      return 0
+
+    let command = CliArgs.command(input.args)
+    let arg1 = CliArgs.optionalArg(input.args, 2)
+
+    let output = RunCommand.runCommand(CliArgs.defaultPath(), command, arg1)
+    Stdout.write(output)
+
+    return 0

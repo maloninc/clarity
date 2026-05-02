@@ -11,6 +11,8 @@ function isSupported(command: String) -> Bool
     none
 
   flow:
+    if command is help:
+      return true
     if command is add:
       return true
     if command is list:
@@ -20,6 +22,9 @@ function isSupported(command: String) -> Bool
     return false
 
   implementation:
+    if command == "help":
+      return true
+
     if command == "add":
       return true
 
