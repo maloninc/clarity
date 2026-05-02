@@ -1,72 +1,138 @@
 # Clarity To TypeScript Examples
 
-This file captures concrete implementation patterns that should guide TypeScript generation in this repository.
+This file captures small self-contained examples that show the intended TypeScript output style.
 
-## todo-web/frontend
+## Result Shape
 
-Reference design:
+For caller-visible business failures, prefer an explicit `Result` shape.
 
-- `examples/todo-web/design/frontend/`
+```ts
+export type Result<T, E> =
+  | { ok: true; value: T }
+  | { ok: false; error: E };
 
-Key takeaways:
+export type TodoError =
+  | { type: "InvalidTodoTitle" }
+  | { type: "TodoApiUnavailable" };
+```
 
-- Keep frontend responsibility slices explicit.
-  - `app/` for UI actions
-  - `infra/` for API clients
-  - `ui/` for rendering and view-models
-  - `domain/` for shared domain vocabulary
-- UI actions should remain visible as actions.
-  - `submitNewTodo` and `toggleTodo` are not generic helper functions; they are user-facing application actions.
-- API calls should remain explicit.
-  - `ApiClient.createTodo(...)`
-  - `ApiClient.completeTodo(...)`
-- UI mutation and rendering should stay visible in action code when the Clarity design declares them as effects.
-  - append/replace state
-  - derive view model
-  - render updated list
-- `TodoId`, `Todo`, `TodoItemViewModel`, and `CreateTodoForm` should remain distinct named types.
+What this demonstrates:
 
-Suggested TypeScript shapes:
+- expected business failures stay typed
+- failure names remain traceable to Clarity
+- thrown exceptions are not the default business-failure path
 
-- `domain/todoTypes.ts`
-  - `type TodoId = string`
-  - `type Todo = { ... }`
-- `ui/todoViewModels.ts`
-  - `type TodoItemViewModel = { ... }`
-  - `type TodoListViewModel = { items: TodoItemViewModel[] }`
-- `infra/todoApiClient.ts`
-  - `async function createTodo(...): Promise<Result<Todo, TodoError>>`
-  - `async function completeTodo(...): Promise<Result<Todo, TodoError>>`
-- `app/submitNewTodo.ts`
-  - action that validates, calls API, updates UI state, renders, and returns `Result`
+## API Client Shape
 
-## todo-cli
+Keep external API calls explicit and return typed results.
 
-Reference design:
+```ts
+export async function createTodo(title: string): Promise<Result<Todo, TodoError>> {
+  if (title === "") {
+    return { ok: false, error: { type: "InvalidTodoTitle" } };
+  }
 
-- `examples/todo-cli/design/`
+  try {
+    const response = await api.post("/todos", { title });
+    return { ok: true, value: response.data as Todo };
+  } catch {
+    return { ok: false, error: { type: "TodoApiUnavailable" } };
+  }
+}
+```
 
-Reference Go implementation:
+What this demonstrates:
 
-- `examples/todo-cli/main.go`
-- `examples/todo-cli/app/`
-- `examples/todo-cli/domain/`
-- `examples/todo-cli/infra/`
+- `requires` becomes an early guard clause
+- `call Api` stays visible in code
+- network failure becomes a domain-visible error, not a hidden runtime throw
 
-Key takeaways that also apply to TypeScript:
+## UI Action Shape
 
-- A CLI entrypoint should remain explicit.
-- Command parsing can stay in small app-layer helpers.
-- Help rendering can live in a dedicated output helper.
-- Missing local storage files may be treated as a first-run empty state if the Clarity design implies that behavior.
-- File effects and stdout/stderr effects should remain visible in code.
+Keep UI actions visible as actions. They validate, call infra, update UI state, render, and return an explicit result.
 
-For a TypeScript CLI target, that usually means:
+```ts
+export async function submitNewTodo(
+  form: CreateTodoForm,
+  deps: SubmitTodoDeps,
+): Promise<Result<Todo, TodoError>> {
+  if (form.title === "") {
+    return { ok: false, error: { type: "InvalidTodoTitle" } };
+  }
 
-- Node.js entrypoint file
-- explicit `fs` usage or a file helper
-- explicit stdout/stderr writes
-- `Result`-based command execution when business failures are expected
+  const result = await deps.api.createTodo(form.title);
+  if (!result.ok) {
+    return result;
+  }
+
+  deps.uiState.appendTodo(result.value);
+  const viewModel = deps.uiState.currentTodoList();
+  deps.renderer.renderTodoList(viewModel);
+
+  return result;
+}
+```
+
+What this demonstrates:
+
+- app-layer actions remain explicit
+- API call, UI mutation, and rendering remain visible
+- `deps` can be expressed with plain TypeScript objects
+
+## View Model Shape
+
+Keep domain types and UI-facing view models distinct.
+
+```ts
+export type TodoId = string;
+
+export type Todo = {
+  id: TodoId;
+  title: string;
+  completed: boolean;
+};
+
+export type TodoItemViewModel = {
+  id: TodoId;
+  title: string;
+  completed: boolean;
+};
+
+export type TodoListViewModel = {
+  items: TodoItemViewModel[];
+};
+```
+
+What this demonstrates:
+
+- Clarity named types remain explicit in TypeScript
+- `List<T>` becomes `T[]`
+- UI-facing types do not need to collapse into domain types
+
+## Dependency Object Shape
+
+When the Clarity design models `deps`, keep that as an explicit typed object rather than introducing a DI container.
+
+```ts
+export type SubmitTodoDeps = {
+  api: {
+    createTodo(title: string): Promise<Result<Todo, TodoError>>;
+  };
+  uiState: {
+    appendTodo(todo: Todo): void;
+    currentTodoList(): TodoListViewModel;
+  };
+  renderer: {
+    renderTodoList(viewModel: TodoListViewModel): void;
+  };
+};
+```
+
+What this demonstrates:
+
+- dependency injection stays lightweight
+- app-layer code avoids hidden module globals
+- dependency boundaries remain explicit and testable
 
 ## Practical Rules
 

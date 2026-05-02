@@ -1,70 +1,139 @@
 # Clarity To Go Examples
 
-This file captures concrete implementation patterns derived from the repository examples.
+This file captures small self-contained examples that show the intended Go output style.
 
-## todo-cli
+## CLI Entrypoint
 
-Reference design:
+Keep CLI entrypoints explicit. `main` should stay responsible for top-level argument intake, error rendering, and stdout/stderr behavior.
 
-- `examples/todo-cli/design/`
+```go
+func run(args []string) error {
+	if !app.HasAtLeast(args, 2) {
+		fmt.Fprintln(os.Stdout, app.RenderHelp())
+		return nil
+	}
 
-Reference Go implementation:
+	command := app.Command(args)
+	arg1 := app.OptionalArg(args, 2)
+	output, err := app.RunCommand(app.DefaultPath(), command, arg1)
+	if err != nil {
+		return err
+	}
 
-- `examples/todo-cli/main.go`
-- `examples/todo-cli/app/`
-- `examples/todo-cli/domain/`
-- `examples/todo-cli/infra/`
+	fmt.Fprintln(os.Stdout, output)
+	return nil
+}
+```
 
-Key takeaways:
+What this demonstrates:
 
-- A CLI entrypoint should remain explicit.
-  - Keep `main.go` responsible for argument intake, top-level error rendering, and stdout/stderr handling.
-- Command parsing can stay in a small app-layer helper instead of being folded into `main`.
-  - See `app/cli_args.go` and `app/cli_command.go`.
-- `effects` such as `write File` and `write Stdout` should remain visible in code.
-  - File persistence lives in `infra/todo_file_store.go`.
-  - stdout/stderr output stays in `main.go`.
-- Missing storage files can be treated as an empty list when the Clarity design implies first-run friendliness.
-  - `infra.LoadTodos` returns an empty list when `todos.json` does not exist.
-- Help output belongs in a dedicated rendering helper when the Clarity design models it explicitly.
-  - See `app/cli_output.go`.
-- Sentinel errors are a good fit for simple business failures.
-  - See `domain/errors.go`.
+- explicit entrypoint behavior
+- command parsing delegated to app helpers
+- stdout/stderr output kept visible
 
-## todo-web/backend
+## First-Run Friendly Local Storage
 
-Reference design:
+If the Clarity design implies first-run friendliness, treat a missing local file as an empty list instead of as a fatal error.
 
-- `examples/todo-web/design/backend/`
+```go
+func LoadTodos(path string) (domain.TodoList, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return domain.TodoList{Items: []domain.Todo{}}, nil
+		}
+		return domain.TodoList{}, err
+	}
 
-Reference Go implementation:
+	var todos domain.TodoList
+	if err := json.Unmarshal(raw, &todos); err != nil {
+		return domain.TodoList{}, domain.ErrTodoFileInvalid
+	}
+	return todos, nil
+}
+```
 
-- `examples/todo-web/backend/main.go`
-- `examples/todo-web/backend/api/handlers.go`
-- `examples/todo-web/backend/app/`
-- `examples/todo-web/backend/domain/`
-- `examples/todo-web/backend/infra/`
+What this demonstrates:
 
-Key takeaways:
+- declared file effects remain explicit
+- first-run behavior is intentional, not accidental
+- simple domain-specific sentinel error for invalid JSON
 
-- Use explicit dependency injection when the Clarity design models `deps`.
-  - `app.BackendDeps` is the Go-side mirror of `BackendDeps` in Clarity.
-- Let the entrypoint assemble the concrete dependencies.
-  - `main.go` constructs the SQLite store and ID generator, then passes them into handlers.
-- Keep app-layer use cases independent from concrete infrastructure details.
-  - `CreateTodoUseCase`, `ListTodosUseCase`, and `CompleteTodoUseCase` depend on repository and ID generator interfaces through `BackendDeps`.
-- Keep API handlers focused on HTTP concerns.
-  - request decode
-  - method guard
-  - use-case invocation
-  - response encode
-- Keep persistence behind a concrete infra implementation when the design points to a real external library.
-  - `infra/sqlite_store.go` uses `modernc.org/sqlite` directly.
-- Preserve Clarity failure semantics in HTTP mapping.
-  - invalid request -> `400`
-  - not found -> `404`
-  - already completed -> `409`
-  - unexpected infra failure -> `500`
+## Explicit Dependency Injection
+
+When the Clarity design models `deps`, mirror that with explicit Go dependency structs and constructor-based use cases.
+
+```go
+type TodoRepository interface {
+	InsertTodo(todo domain.Todo) (domain.Todo, error)
+}
+
+type IDGenerator interface {
+	Generate() domain.TodoID
+}
+
+type BackendDeps struct {
+	Repository  TodoRepository
+	IDGenerator IDGenerator
+}
+
+type CreateTodoUseCase struct {
+	deps BackendDeps
+}
+
+func (uc *CreateTodoUseCase) Execute(request domain.CreateTodoRequest) (domain.Todo, error) {
+	if request.Title == "" {
+		return domain.Todo{}, domain.ErrInvalidTodoTitle
+	}
+
+	todo := domain.Todo{
+		ID:     uc.deps.IDGenerator.Generate(),
+		Title:  request.Title,
+		Status: domain.TodoStatusOpen,
+	}
+
+	return uc.deps.Repository.InsertTodo(todo)
+}
+```
+
+What this demonstrates:
+
+- app-layer code does not depend on concrete infra directly
+- dependencies are typed and explicit
+- Clarity `failure` names stay visible in Go errors
+
+## HTTP Handler Shape
+
+Keep handlers focused on HTTP concerns: method guard, decode, use-case invocation, and encode.
+
+```go
+func (h *Handlers) HandleCreateTodo(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	var request domain.CreateTodoRequest
+	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
+		writeError(w, domain.ErrInvalidRequestBody)
+		return
+	}
+
+	todo, err := h.createTodo.Execute(request)
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+
+	writeJSON(w, http.StatusOK, todo)
+}
+```
+
+What this demonstrates:
+
+- method handling stays explicit
+- request parsing failure becomes `400`
+- use-case invocation stays separate from HTTP plumbing
 
 ## Practical Rules
 
