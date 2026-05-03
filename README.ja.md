@@ -112,7 +112,7 @@ skills/
   clarity-core/
     SKILL.md
 
-  clarity-to-typescript/
+  clarity-to-frontend-typescript/
     SKILL.md
     scripts/
     templates/
@@ -124,7 +124,7 @@ skills/
 ```
 
 - `skills/clarity-core`: Clarity 自体の意味論とレビュー原則
-- `skills/clarity-to-typescript`: TypeScript への落とし込み方
+- `skills/clarity-to-frontend-typescript`: React を前提にした frontend TypeScript への落とし込み方
 - `skills/clarity-to-go`: Go への落とし込み方
 
 `skills/clarity-core/scripts/clarity_check.py` には、`.clarity` ファイルの構文・構造・簡易参照整合を検査する軽量 checker を置く。
@@ -149,8 +149,10 @@ skills/
 - `examples/todo-web`
   - Web ベースの Todo アプリ
   - `design/frontend/` と `design/backend/` に分かれ、それぞれが独立した責務構造を持つ
+  - 実装例として `frontend/` に React + TypeScript + Vite、`backend/` に Go を持つ
 
 これらは、Clarity ファイルを `design/` 配下にまとめつつ、実装側と対応づけやすい構造を保つ例でもあります。
+`examples/todo-web` の起動方法と構成の詳細は `examples/todo-web/README.md` に分離してある。
 
 ## 現在の方針
 
@@ -163,5 +165,5 @@ skills/
 ## 次のステップ
 
 - `skills/clarity-core` を磨く
-- `skills/clarity-to-typescript` の変換ポリシーを具体化する
+- `skills/clarity-to-frontend-typescript` の変換ポリシーを具体化する
 - `skills/clarity-to-go` の変換ポリシーを具体化する

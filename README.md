@@ -112,7 +112,7 @@ skills/
   clarity-core/
     SKILL.md
 
-  clarity-to-typescript/
+  clarity-to-frontend-typescript/
     SKILL.md
     scripts/
     templates/
@@ -124,7 +124,7 @@ skills/
 ```
 
 - `skills/clarity-core`: the core semantics and review principles of Clarity
-- `skills/clarity-to-typescript`: how to map Clarity into TypeScript
+- `skills/clarity-to-frontend-typescript`: how to map Clarity into React-first frontend TypeScript
 - `skills/clarity-to-go`: how to map Clarity into Go
 
 `skills/clarity-core/scripts/clarity_check.py` provides a lightweight checker for `.clarity` files, covering syntax, structure, and simple reference consistency.
@@ -149,8 +149,10 @@ The `examples/` directory currently contains two example families:
 - `examples/todo-web`
   - a web-based Todo application
   - split into `design/frontend/` and `design/backend/`, each with its own responsibility structure
+  - with a React + TypeScript + Vite implementation under `frontend/` and a Go implementation under `backend/`
 
 These examples also demonstrate the intended storage model: keep Clarity files under `design/` while preserving a structure that can be mapped cleanly to implementation code.
+Startup details and implementation notes for `examples/todo-web` are separated into `examples/todo-web/README.md`.
 
 ## Current Direction
 
@@ -163,5 +165,5 @@ These examples also demonstrate the intended storage model: keep Clarity files u
 ## Next Steps
 
 - Refine `skills/clarity-core`
-- Flesh out the transformation policy in `skills/clarity-to-typescript`
+- Flesh out the transformation policy in `skills/clarity-to-frontend-typescript`
 - Flesh out the transformation policy in `skills/clarity-to-go`

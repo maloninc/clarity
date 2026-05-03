@@ -1,0 +1,33 @@
+module TodoFrontend.App.LoadTodoList
+
+import TodoFrontend.Domain.Types.*
+import TodoFrontend.Ui.ViewModels.*
+import TodoFrontend.Infra.ApiClient
+import TodoFrontend.Ui.RenderTodoList
+external Api, frontend HTTP client capability
+external UiState, client-side todo view state
+
+function loadTodoList() -> List<Todo>
+  intent:
+    Load the current todo list from the backend and render it into the UI.
+
+  effects:
+    call Api
+    render UI
+
+  failure:
+    TodoApiUnavailable when Api.unavailable()
+
+  flow:
+    request current todo list
+    replace ui state with loaded todos
+    render updated list
+    return loaded todo list
+
+  implementation:
+    let todos = ApiClient.listTodos()
+    UiState.replaceAllTodos(todos)
+    let viewModel = UiState.currentTodoList()
+    RenderTodoList.renderTodoList(viewModel)
+
+    return todos

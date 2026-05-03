@@ -3,6 +3,24 @@ module TodoFrontend.Infra.ApiClient
 import TodoFrontend.Domain.Types.*
 external Api, frontend HTTP client capability
 
+function listTodos() -> List<Todo>
+  intent:
+    Load the current todo list by calling the backend API.
+
+  effects:
+    call Api
+
+  failure:
+    TodoApiUnavailable when Api.unavailable()
+
+  flow:
+    call list todos api
+    return loaded todo list
+
+  implementation:
+    let todos = Api.get("/todos")
+    return todos
+
 function createTodo(title: String) -> Todo
   intent:
     Create one todo by calling the backend API.

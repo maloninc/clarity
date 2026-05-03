@@ -5,7 +5,7 @@ external Ui, browser rendering layer
 
 function renderTodoList(viewModel: TodoListViewModel) -> Unit
   intent:
-    Render the todo list view model into the user interface.
+    Render a simple todo screen with an input row, a Task List heading, and one checkbox row per todo item.
 
   assumes:
     viewModel != null
@@ -14,12 +14,22 @@ function renderTodoList(viewModel: TodoListViewModel) -> Unit
     render UI
 
   flow:
+    render task list heading
     for each todo item in view model:
-      render todo row
+      render todo title
+      render completion checkbox
+      if todo item is completed:
+        render title with strike-through
     return success
 
   implementation:
+    Ui.renderTaskListHeading("Task List")
+
     for each item in viewModel.items:
-      Ui.renderTodoRow(item)
+      Ui.renderTodoRow(
+        title: item.title,
+        completed: item.completed,
+        strikeThrough: item.completed,
+      )
 
     return Unit
