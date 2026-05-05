@@ -73,6 +73,38 @@ When dependency injection is useful, Clarity does not need special syntax for it
 
 The initial core type forms are `primitive alias`, `struct`, `enum`, and `List<T>`.
 
+For the detailed BNF grammar, see [skills/clarity-core/references/grammar.md](/Users/hiro/Dropbox/Projects/Private/clarity/skills/clarity-core/references/grammar.md).
+
+## Small Example
+
+```clarity
+module Example.SafeDivide
+
+function safeDivide(a: Int, b: Int) -> Int
+  intent:
+    Divide a by b when b is non-zero.
+
+  requires:
+    b != 0
+
+  effects:
+    none
+
+  failure:
+    DivisionByZero when b == 0
+
+  flow:
+    if b is zero:
+      fail DivisionByZero
+    return quotient
+
+  implementation:
+    if b == 0:
+      fail DivisionByZero
+
+    return a / b
+```
+
 ## Document Format
 
 File-level rules:
@@ -155,17 +187,3 @@ The `examples/` directory currently contains two example families:
 
 These examples also demonstrate the intended storage model: keep Clarity files under `_design/` while preserving a structure that can be mapped cleanly to implementation code.
 Startup details and implementation notes for `examples/todo-web` are separated into `examples/todo-web/README.md`.
-
-## Current Direction
-
-- Clarity is a design language and is more abstract than implementation languages
-- Implementation is based on one-way transformation from Clarity into existing languages
-- `failure` keeps domain errors at the type level, while the return style follows the idioms of each target language
-- `flow` is treated as branch-aware flow
-- Existing project conventions should be respected, as long as they do not break Clarity semantics
-
-## Next Steps
-
-- Refine `skills/clarity-core`
-- Flesh out the transformation policy in `skills/clarity-to-frontend-typescript`
-- Flesh out the transformation policy in `skills/clarity-to-go`

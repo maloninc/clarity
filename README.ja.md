@@ -73,6 +73,38 @@ Clarity では、`File`, `Json`, `Argv`, `HttpRequest` のような一般的な�
 
 初期版の中核型は、`primitive alias`, `struct`, `enum`, `List<T>` です。
 
+詳細な BNF 文法は [skills/clarity-core/references/grammar.md](/Users/hiro/Dropbox/Projects/Private/clarity/skills/clarity-core/references/grammar.md) を参照してください。
+
+## 最小例
+
+```clarity
+module Example.SafeDivide
+
+function safeDivide(a: Int, b: Int) -> Int
+  intent:
+    Divide a by b when b is non-zero.
+
+  requires:
+    b != 0
+
+  effects:
+    none
+
+  failure:
+    DivisionByZero when b == 0
+
+  flow:
+    if b is zero:
+      fail DivisionByZero
+    return quotient
+
+  implementation:
+    if b == 0:
+      fail DivisionByZero
+
+    return a / b
+```
+
 ## 文書フォーマット
 
 ファイル単位の基本ルール:
@@ -155,17 +187,3 @@ skills/
 
 これらは、Clarity ファイルを `_design/` 配下にまとめつつ、実装側と対応づけやすい構造を保つ例でもあります。
 `examples/todo-web` の起動方法と構成の詳細は `examples/todo-web/README.md` に分離してある。
-
-## 現在の方針
-
-- Clarity は設計言語であり、実装言語より抽象度が高い
-- 実装は Clarity から既存言語への一方向変換を前提とする
-- `failure` は型としてはドメインエラーを残し、返し方は各言語の流儀に従う
-- `flow` は branch-aware flow として扱う
-- 既存プロジェクト慣習は尊重するが、Clarity の意味論は壊さない
-
-## 次のステップ
-
-- `skills/clarity-core` を磨く
-- `skills/clarity-to-frontend-typescript` の変換ポリシーを具体化する
-- `skills/clarity-to-go` の変換ポリシーを具体化する
