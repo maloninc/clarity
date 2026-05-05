@@ -236,7 +236,7 @@ In short:
 
 ## Files And Packages
 
-Preserve traceability from `design/...` into Go output paths:
+Preserve traceability from `_design/...` into Go output paths:
 
 - keep the path shape recognizable where possible
 - align file names with local Go conventions, such as `create_todo.go`

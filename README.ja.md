@@ -90,14 +90,16 @@ Clarity では、`File`, `Json`, `Argv`, `HttpRequest` のような一般的な�
 
 ## 配置方針
 
-`.clarity` ファイルは、実装コードと同じディレクトリへ混在させるのではなく、`design/` 配下にまとめて配置することを想定します。
+`.clarity` ファイルは、実装コードと同じディレクトリへ混在させるのではなく、`_design/` 配下にまとめて配置することを想定します。
 
-ただし、設計と実装の対応関係を保つため、`design/` 配下の責務構造とディレクトリ構造は、実装側と可能な限り揃えます。
+先頭の `_` は、実装コードのディレクトリ群と視覚的に区別し、一覧の先頭で見つけやすくするためのものです。
+
+ただし、設計と実装の対応関係を保つため、`_design/` 配下の責務構造とディレクトリ構造は、実装側と可能な限り揃えます。
 
 例:
 
 ```text
-design/todo-backend/app/create-todo.clarity
+_design/todo-backend/app/create-todo.clarity
 server/todo-backend/app/create_todo.go
 ```
 
@@ -145,13 +147,13 @@ skills/
 
 - `examples/todo-cli`
   - CLI ベースの Todo アプリ
-  - `design/` 配下に `app/`, `domain/`, `infra/`, `main.clarity` を持つ
+  - `_design/` 配下に `app/`, `domain/`, `infra/`, `main.clarity` を持つ
 - `examples/todo-web`
   - Web ベースの Todo アプリ
-  - `design/frontend/` と `design/backend/` に分かれ、それぞれが独立した責務構造を持つ
+  - `_design/frontend/` と `_design/backend/` に分かれ、それぞれが独立した責務構造を持つ
   - 実装例として `frontend/` に React + TypeScript + Vite、`backend/` に Go を持つ
 
-これらは、Clarity ファイルを `design/` 配下にまとめつつ、実装側と対応づけやすい構造を保つ例でもあります。
+これらは、Clarity ファイルを `_design/` 配下にまとめつつ、実装側と対応づけやすい構造を保つ例でもあります。
 `examples/todo-web` の起動方法と構成の詳細は `examples/todo-web/README.md` に分離してある。
 
 ## 現在の方針

@@ -90,14 +90,16 @@ Function-level rules:
 
 ## Layout Policy
 
-`.clarity` files are intended to live under `design/` rather than being mixed directly into implementation source directories.
+`.clarity` files are intended to live under `_design/` rather than being mixed directly into implementation source directories.
 
-To preserve traceability, the responsibility structure and directory structure under `design/` should still mirror the implementation side as closely as possible.
+The leading `_` keeps the design root visually separate from implementation directories while still leaving it visible in normal directory listings.
+
+To preserve traceability, the responsibility structure and directory structure under `_design/` should still mirror the implementation side as closely as possible.
 
 Example:
 
 ```text
-design/todo-backend/app/create-todo.clarity
+_design/todo-backend/app/create-todo.clarity
 server/todo-backend/app/create_todo.go
 ```
 
@@ -145,13 +147,13 @@ The `examples/` directory currently contains two example families:
 
 - `examples/todo-cli`
   - a CLI-based Todo application
-  - with `design/` containing `app/`, `domain/`, `infra/`, and `main.clarity`
+  - with `_design/` containing `app/`, `domain/`, `infra/`, and `main.clarity`
 - `examples/todo-web`
   - a web-based Todo application
-  - split into `design/frontend/` and `design/backend/`, each with its own responsibility structure
+  - split into `_design/frontend/` and `_design/backend/`, each with its own responsibility structure
   - with a React + TypeScript + Vite implementation under `frontend/` and a Go implementation under `backend/`
 
-These examples also demonstrate the intended storage model: keep Clarity files under `design/` while preserving a structure that can be mapped cleanly to implementation code.
+These examples also demonstrate the intended storage model: keep Clarity files under `_design/` while preserving a structure that can be mapped cleanly to implementation code.
 Startup details and implementation notes for `examples/todo-web` are separated into `examples/todo-web/README.md`.
 
 ## Current Direction

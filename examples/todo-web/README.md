@@ -2,7 +2,7 @@
 
 `todo-web` is a paired Clarity example with:
 
-- `design/frontend/` and `design/backend/` for the Clarity source
+- `_design/frontend/` and `_design/backend/` for the Clarity source
 - `frontend/` for the React + TypeScript + Vite implementation
 - `backend/` for the Go implementation
 

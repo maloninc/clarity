@@ -318,7 +318,7 @@ In short:
 
 ## Files And Modules
 
-Preserve traceability from `design/...` into frontend TypeScript output paths:
+Preserve traceability from `_design/...` into frontend TypeScript output paths:
 
 - keep the path shape recognizable where possible
 - align file names with local frontend conventions, such as `createTodo.ts`, `todoApiClient.ts`, `TodoWorkspace.tsx`, or `useTodoUiState.ts`
