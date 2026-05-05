@@ -1,7 +1,7 @@
 module TodoBackend.App.BackendDeps
 
 import TodoBackend.Infra.Repository
-external Id, unique identifier generator
+external Id: unique identifier generator
 
 type TodoRepository = struct {
 }

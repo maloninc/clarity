@@ -2,7 +2,7 @@ module TodoBackend.Api.ListTodosHandler
 
 import TodoBackend.App.BackendDeps
 import TodoBackend.App.ListTodos
-external HttpResponse, HTTP response encoding capability
+external HttpResponse: HTTP response encoding capability
 
 function handleListTodos() -> String
   intent:

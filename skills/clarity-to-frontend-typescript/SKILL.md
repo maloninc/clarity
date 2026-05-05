@@ -293,13 +293,13 @@ For React specifically:
 
 Examples:
 
-- `external Api, frontend HTTP client capability`
+- `external Api: frontend HTTP client capability`
   - explicit API client import, fetch wrapper, or service object
-- `external Ui, browser rendering layer`
+- `external Ui: browser rendering layer`
   - React component boundary, presentation helper, or renderer-local JSX
-- `external UiState, client-side todo view state`
+- `external UiState: client-side todo view state`
   - state container, custom hook adapter, or local state service
-- `external File, file system capability`
+- `external File: file system capability`
   - browser File API, Node.js `fs`, or another explicit runtime dependency depending on the target
 
 Before treating something as `external`, check whether it should instead be modeled as an internal Clarity module.

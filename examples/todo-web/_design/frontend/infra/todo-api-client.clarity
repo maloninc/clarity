@@ -1,7 +1,7 @@
 module TodoFrontend.Infra.ApiClient
 
 import TodoFrontend.Domain.Types.*
-external Api, frontend HTTP client capability
+external Api: frontend HTTP client capability
 
 function listTodos() -> List<Todo>
   intent:

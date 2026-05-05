@@ -1,7 +1,7 @@
 module TodoCli.App.CliOutput
 
 import TodoCli.Domain.Types.*
-external String, string formatting and joining helpers
+external String: string formatting and joining helpers
 
 function renderTodo(todo: Todo) -> String
   intent:

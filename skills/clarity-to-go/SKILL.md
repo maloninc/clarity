@@ -213,11 +213,11 @@ Do not force methods when plain functions fit better, and do not force free func
 
 Examples:
 
-- `external Sqlite, SQLite library`
+- `external Sqlite: SQLite library`
   - concrete Go package import or direct store-library usage
-- `external Api, frontend HTTP client capability`
+- `external Api: frontend HTTP client capability`
   - concrete client package when the target codebase naturally has one
-- `external Ui, browser rendering layer`
+- `external Ui: browser rendering layer`
   - not relevant in Go server code unless the target really embeds presentation logic
 
 Before treating something as `external`, check whether it should instead be modeled as an internal repository, adapter, or service.

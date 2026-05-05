@@ -18,7 +18,7 @@ Use this file when you need the current surface syntax or want to validate wheth
 
 <import-decl> ::= "import" <qualified-identifier> [ "." "*" ]
 
-<external-decl> ::= "external" <identifier> "," <text-line>
+<external-decl> ::= "external" <identifier> ":" <text-line>
 
 <type-decl> ::= "type" <identifier> "=" "struct" "{" { <field-decl> } "}"
               | "type" <identifier> "=" "enum" "{" { <enum-variant> } "}"

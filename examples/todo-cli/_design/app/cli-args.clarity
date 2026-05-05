@@ -1,6 +1,6 @@
 module TodoCli.App.CliArgs
 
-external Argv, command-line argument access capability
+external Argv: command-line argument access capability
 
 function hasAtLeast(args: String, count: Int) -> Bool
   intent:

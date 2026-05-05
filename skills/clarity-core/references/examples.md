@@ -42,7 +42,7 @@ import Billing.Types.*
 import Billing.Repositories.Orders
 import Billing.Repositories.Invoices
 import Billing.Services.Pricing
-external AuditLog, audit logging capability provided by the platform
+external AuditLog: audit logging capability provided by the platform
 
 type IssueInvoiceInput = struct {
   orderId: OrderId

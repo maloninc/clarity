@@ -50,7 +50,7 @@ TYPE_KEYWORDS = {"String", "Int", "Bool", "Unit"}
 
 MODULE_RE = re.compile(r"^module\s+([A-Za-z_][A-Za-z0-9_\.]*)\s*$")
 IMPORT_RE = re.compile(r"^import\s+([A-Za-z_][A-Za-z0-9_\.]*)(\.\*)?\s*$")
-EXTERNAL_RE = re.compile(r"^external\s+([A-Za-z_][A-Za-z0-9_]*)\s*,\s*(.+)$")
+EXTERNAL_RE = re.compile(r"^external\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.+)$")
 TYPE_RE = re.compile(r"^type\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$")
 FUNCTION_RE = re.compile(
     r"^function\s+([a-zA-Z_][A-Za-z0-9_]*)\s*\((.*)\)\s*->\s*(.+)\s*$"

@@ -3,9 +3,9 @@ import TodoCli.App.RunCommand
 import TodoCli.App.CliArgs
 import TodoCli.App.CliCommand
 import TodoCli.App.CliOutput
-external File, file system capability
-external Stdout, standard output stream
-external Stderr, standard error stream
+external File: file system capability
+external Stdout: standard output stream
+external Stderr: standard error stream
 
 type MainInput = struct {
   args: String

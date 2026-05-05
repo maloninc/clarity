@@ -2,8 +2,8 @@ module TodoCli.App.AddTodo
 
 import TodoCli.Domain.Types.*
 import TodoCli.Infra.TodoFileStore
-external File, file system capability
-external Id, unique identifier generator
+external File: file system capability
+external Id: unique identifier generator
 
 type AddTodoInput = struct {
   path: String

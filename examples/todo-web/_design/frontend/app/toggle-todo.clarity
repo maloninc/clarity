@@ -4,8 +4,8 @@ import TodoFrontend.Domain.Types.*
 import TodoFrontend.Ui.ViewModels.*
 import TodoFrontend.Infra.ApiClient
 import TodoFrontend.Ui.RenderTodoList
-external Api, frontend HTTP client capability
-external UiState, client-side todo view state
+external Api: frontend HTTP client capability
+external UiState: client-side todo view state
 
 function toggleTodo(todoId: TodoId) -> Todo
   intent:

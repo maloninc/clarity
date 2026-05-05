@@ -2,7 +2,7 @@
   "name": "clarity-language-support",
   "displayName": "Clarity Language Support",
   "description": "Syntax highlighting support for Clarity design language files.",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "publisher": "clarity-local",
   "engines": {
     "vscode": "^1.85.0"

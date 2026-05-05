@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 MODULE_RE = re.compile(r"^module\s+([A-Za-z_][A-Za-z0-9_\.]*)\s*$")
-EXTERNAL_RE = re.compile(r"^external\s+([A-Za-z_][A-Za-z0-9_]*)\s*,\s*(.+)$")
+EXTERNAL_RE = re.compile(r"^external\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.+)$")
 
 
 @dataclass

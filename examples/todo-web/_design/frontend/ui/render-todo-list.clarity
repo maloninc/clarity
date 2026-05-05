@@ -1,7 +1,7 @@
 module TodoFrontend.Ui.RenderTodoList
 
 import TodoFrontend.Ui.ViewModels.*
-external Ui, browser rendering layer
+external Ui: browser rendering layer
 
 function renderTodoList(viewModel: TodoListViewModel) -> Unit
   intent:

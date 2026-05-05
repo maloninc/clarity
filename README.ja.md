@@ -67,7 +67,7 @@ Clarity では、主に以下の構成要素を扱います。
 - `failure`: 利用者に返る業務失敗
 - `effects`: 外界に現れる副作用
 
-Clarity では、`File`, `Json`, `Argv`, `HttpRequest` のような一般的な補助機能も暗黙の builtin とは扱いません。Clarity 内で定義されていない能力やライブラリを使う場合は、そのファイルで `external` として明示します。
+Clarity では、`File`, `Json`, `Argv`, `HttpRequest` のような一般的な補助機能も暗黙の builtin とは扱いません。Clarity 内で定義されていない能力やライブラリを使う場合は、そのファイルで `external Name: description` の形で明示します。
 
 また、依存注入が必要な場合も専用構文は導入せず、`deps` 用の `struct` と明示的な関数引数で表現します。`main` や handler のような entrypoint 層で依存集合を組み立て、use case に渡す形を基本とします。
 
